@@ -209,7 +209,7 @@ const DiskExtras: React.FC<{ f: number; op: number }> = ({ f, op }) => {
       els.push(<NeonLine key={"xr" + j} pts={[[r0 * Math.cos(phi), r0 * Math.sin(phi), 0], [r1 * Math.cos(phi), r1 * Math.sin(phi), 0]]} color={CYAN2} w={1.5} op={op * 0.5} glow={0.6} />);
     }
   }
-  for (let k = NC + 1; k <= NC + 36; k++) {
+  for (let k = NC + 1; k <= NC + 24; k++) {
     const a = ramp(f, 960 + (k - NC) * 1.3, 972 + (k - NC) * 1.3);
     if (a <= 0) continue;
     const r = Math.tanh(((k * TMAX) / NC) / 2);
@@ -229,12 +229,12 @@ const LightCone: React.FC<{ op: number }> = ({ op }) => {
   const zt = 2.4;
   for (let j = 0; j < 12; j++) {
     const ph = (2 * Math.PI * j) / 12 + 0.13;
-    els.push(<NeonLine key={"g" + j} pts={[[0, 0, 0], [zt * Math.cos(ph), zt * Math.sin(ph), zt]]} color="#8fb4c8" w={1.2} op={op} glow={0} dashed dash={0.06} />);
+    els.push(<NeonLine key={"g" + j} pts={[[0, 0, 0], [zt * Math.cos(ph), zt * Math.sin(ph), zt]]} color="#a9cfe3" w={1.6} op={op} glow={0.4} dashed dash={0.06} />);
   }
   for (const z of [1, 2, zt]) {
     const pts: V3[] = [];
     for (let i = 0; i <= 120; i++) pts.push([z * Math.cos((2 * Math.PI * i) / 120), z * Math.sin((2 * Math.PI * i) / 120), z]);
-    els.push(<NeonLine key={"cc" + z} pts={pts} color="#8fb4c8" w={1.2} op={op} glow={0} dashed dash={0.06} />);
+    els.push(<NeonLine key={"cc" + z} pts={pts} color="#a9cfe3" w={1.6} op={op} glow={0.4} dashed dash={0.06} />);
   }
   return <>{els}</>;
 };
@@ -273,10 +273,10 @@ const Scene3D: React.FC<{ f: number }> = ({ f }) => {
   const u = ramp(f, 852, 955); // morph hyperboloid -> disk
   const gridOp = ramp(f, 0, 60) * lerp(1, 0.22, ramp(f, 860, 950)) * (1 - ramp(f, 1030, 1080));
   const axesOp = ramp(f, 25, 85) * (1 - ramp(f, 850, 900));
-  const meshOp = ramp(f, 125, 140) * lerp(1, 0.55, ramp(f, 600, 640)) * lerp(1, 1.8, ramp(f, 845, 900)) * (1 - ramp(f, 1030, 1090));
-  const coneOp = 0.3 * env(f, 250, 300, 560, 610);
+  const meshOp = ramp(f, 125, 140) * lerp(1, 0.55, ramp(f, 600, 640)) * lerp(1, 1.8, ramp(f, 845, 900)) * (1 - ramp(f, 1012, 1055));
+  const coneOp = 0.6 * env(f, 230, 280, 560, 615);
   const sOp = env(f, 335, 365, 850, 890);
-  const diskOp = ramp(f, 340, 360) * (1 - ramp(f, 1040, 1095));
+  const diskOp = ramp(f, 340, 360) * (1 - ramp(f, 1060, 1090));
   const rimBoost = 1.2 * env(f, 690, 720, 830, 860);
 
   // --- scene 3: moving point + projection ray ---
@@ -294,7 +294,7 @@ const Scene3D: React.FC<{ f: number }> = ({ f }) => {
     trailH.push(h);
     trailD.push(proj(h));
   }
-  const trailOp = env(f, 405, 420, 600, 635);
+  const trailOp = env(f, 405, 420, 590, 650);
   const tt = pathT(tau), ph = pathPhi(tau);
   const dT = unit3([Math.cosh(tt) * Math.cos(ph), Math.cosh(tt) * Math.sin(ph), Math.sinh(tt)]);
   const dPhi = unit3([-Math.sin(ph), Math.cos(ph), 0]);
@@ -304,7 +304,7 @@ const Scene3D: React.FC<{ f: number }> = ({ f }) => {
   const planeOp = 0.14 * env(f, 610, 640, 842, 875);
   const hypM = ramp(f, 620, 660);
   const arcM = ramp(f, 640, 675);
-  const geoOp = 1 - ramp(f, 1000, 1040);
+  const geoOp = 1 - ramp(f, 975, 1030);
   const hypG = ramp(f, 735, 775);
   const arcG = ramp(f, 750, 785);
 
@@ -414,9 +414,9 @@ const Scene3D: React.FC<{ f: number }> = ({ f }) => {
 // ---------------- final: {7,3} tiling in SVG, aligned with the top-down disk ----------------
 const TilingSVG: React.FC<{ f: number }> = ({ f }) => {
   const tiling = useMemo(() => buildTiling(7, 3, 0.0035, 4500), []);
-  const op = ramp(f, 1035, 1075);
+  const op = ramp(f, 1040, 1080);
   if (op <= 0.004) return null;
-  const reveal = interpolate(f, [1035, 1110], [0, 7.2], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.quad) });
+  const reveal = interpolate(f, [1045, 1115], [0, 7.2], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.quad) });
   // Möbius motion: z -> e^{i th} (z - a)/(1 - conj(a) z)
   const m = ramp(f, 1095, 1170);
   const tm = Math.max(0, f - 1095) / 30;
@@ -491,7 +491,7 @@ const Caption: React.FC<{ f: number; c: Cap }> = ({ f, c }) => {
         </div>
       ) : null}
       {c.sub ? (
-        <div style={{ marginTop: 20, fontFamily: "Inter", fontWeight: 500, fontSize: 44, color: "#d8d8d8" }}>{c.sub}</div>
+        <div style={{ marginTop: 20, fontFamily: "Inter", fontWeight: 600, fontSize: 48, color: "#ffffff", textShadow: "0 0 16px rgba(255,61,242,0.45)" }}>{c.sub}</div>
       ) : null}
     </div>
   );
